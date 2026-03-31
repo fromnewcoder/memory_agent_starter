@@ -74,6 +74,11 @@ async def run_variety_test():
     print(f"\n🗣️ TURN 2 (Afternoon - Variety Check): '{query2}'")
     await run_agent_query(root_agent, query2, itinerary_session, my_user_id, session_service)
 
+
+    query3 = "Great! Now plan an evening activity for me."
+    print(f"\n🗣️ TURN 3 (evening - Variety Check): '{query3}'")
+    await run_agent_query(root_agent, query3, itinerary_session, my_user_id, session_service)
+
     print(f"\n{'='*60}\n🏁 PLANNING COMPLETE 🏁\n{'='*60}")
 
 if __name__ == "__main__":

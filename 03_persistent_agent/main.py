@@ -15,7 +15,11 @@ from google.adk.sessions import Session, DatabaseSessionService
 from agent import root_agent
 
 # TODO: Configuration for Persistent Sessions
-
+SESSIONS_DIR = Path(os.path.expanduser("~")) / ".adk_codelab" / "sessions"
+os.makedirs(SESSIONS_DIR, exist_ok=True)
+SESSION_DB_FILE = SESSIONS_DIR / "trip_planner.db"
+SESSION_URL = f"sqlite+aiosqlite:///{SESSION_DB_FILE}"
+session_service = DatabaseSessionService(db_url = SESSION_URL)
 # --- A Helper Function to Run Our Agents ---
 async def run_agent_query(agent: Agent, query: str, session: Session, user_id: str, session_service: DatabaseSessionService, is_router: bool = False):
     """Initializes a runner and executes a query for a given agent and session."""
@@ -110,7 +114,10 @@ async def main():
     print(f"Starting NEW session: {new_session_id}")
     
     # TODO: retrieve the previous session manually
-    
+    old_session = await session_service.get_session(
+        app_name=root_agent.name, user_id="user_01", session_id=session_id
+    )
+
     # 2. Extract relevant info (naive approach: get all user/model turns)
     # In a real app, you might use an LLM to summarize this, or filter for specific 'preferences'.
     previous_context = ""
@@ -134,7 +141,7 @@ async def main():
                 
                 if text:
                     # TODO: Extract content from the OLD session
-
+                    previous_context += f"- {role}: {text}\n"
             except Exception as e:
                 print(f"Error parsing event: {e}")
 
@@ -148,7 +155,12 @@ async def main():
     # 4. Inject the context into the FIRST query of the new session
     # We explicitly tell the agent: "Here is what we know from a past trip..."
     # TODO: Manually inject the context to the query
-    
+    query_3 = f"""
+    {previous_context}
+
+    I'm planning a new trip to Osaka this time. 
+    Based on my previous preferences (above), what should I eat?
+    """    
     
     await run_agent_query(root_agent, query_3, new_session, "user_01", session_service)
 

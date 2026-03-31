@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
 from google.adk.agents import LlmAgent
 # REPLACE ME: add imports
+from google.adk.tools.preload_memory_tool import PreloadMemoryTool
 
 try:
     from .tools import budget_tool
@@ -27,5 +28,6 @@ root_agent = LlmAgent(
     If not available, just keep talking with the user. Don't make up facts.
     """,
     # REPLACE ME: add tools to root agent
+    tools=[PreloadMemoryTool(), budget_tool]
 
 )

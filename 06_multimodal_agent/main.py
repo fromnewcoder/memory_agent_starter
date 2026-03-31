@@ -40,10 +40,69 @@ client = vertexai.Client(project=PROJECT_ID, location=LOCATION)
 AGENT_NAME = "trip_agent"
 
 # TODO: Configure Memory Bank Topic
-
+travel_topics = [
+    MemoryTopic(
+        managed_memory_topic=ManagedMemoryTopic(
+            managed_topic_enum=ManagedTopicEnum.USER_PREFERENCES
+        )
+    ),
+    MemoryTopic(
+        managed_memory_topic=ManagedMemoryTopic(
+            managed_topic_enum=ManagedTopicEnum.USER_PERSONAL_INFO
+        )
+    ),
+    MemoryTopic(
+        custom_memory_topic=CustomMemoryTopic(
+            label="travel_experiences",
+            description="""Memorable travel experiences including:
+                - Places visited and impressions
+                - Favorite restaurants, cafes, and food experiences
+                - Preferred accommodation types and locations
+                - Activities enjoyed (museums, hiking, beaches, etc.)
+                - Travel companions and social preferences
+                - Photos and videos from trips with location context""",
+        )
+    ),
+    MemoryTopic(
+        custom_memory_topic=CustomMemoryTopic(
+            label="travel_preferences",
+            description="""Travel style and preferences:
+                - Budget preferences (luxury, mid-range, budget)
+                - Transportation preferences (flying, trains, driving)
+                - Trip duration preferences
+                - Season and weather preferences
+                - Cultural interests and language abilities
+                - Dietary restrictions and food preferences""",
+        )
+    ),
+    MemoryTopic(
+        custom_memory_topic=CustomMemoryTopic(
+            label="travel_logistics",
+            description="""Practical travel information:
+                - Passport and visa information
+                - Frequent flyer numbers and hotel loyalty programs
+                - Emergency contacts
+                - Medical considerations and insurance
+                - Packing preferences and essentials
+                - Time zone preferences and jet lag strategies""",
+        )
+    ),
+]
 
 # TODO: Configure Memory Bank Customization
-
+memory_bank_config = {
+    "customization_configs": [
+        {
+            "memory_topics": travel_topics,
+        }
+    ],
+    "similarity_search_config": {
+        "embedding_model": f"projects/{PROJECT_ID}/locations/{LOCATION}/publishers/google/models/gemini-embedding-001"
+    },
+    "generation_config": {
+        "model": f"projects/{PROJECT_ID}/locations/{LOCATION}/publishers/google/models/gemini-2.5-flash"
+    },
+}
 
 def get_or_create_agent_engine():
     # Check if agent engine exists
@@ -84,7 +143,12 @@ agent_engine_id = agent_engine.api_resource.name.split("/")[-1]
 print(f"Agent Engine ID: {agent_engine_id}")
 
 # TODO create session service and memory service
-
+session_service = VertexAiSessionService(
+    project=PROJECT_ID, location=LOCATION, agent_engine_id=agent_engine_id
+)
+memory_service = VertexAiMemoryBankService(
+    project=PROJECT_ID, location=LOCATION, agent_engine_id=agent_engine_id
+)
 
 APP_NAME = root_agent.name
 runner = Runner(
@@ -171,7 +235,7 @@ async def test_trip_planner():
         app_name=APP_NAME, user_id=USER_ID, session_id=session.id
     )
     # TODO: create memory from session
-    
+    await memory_service.add_session_to_memory(final_session_state)
 
     print("✅ Full conversation context (Image, Video, Audio) saved to Memory Bank.")
     print("---------------------------------------------------")
